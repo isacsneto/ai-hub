@@ -76,7 +76,7 @@ describe('profile names and isolation', () => {
   it('builds readable default labels from the tool and id', () => {
     expect(defaultLabel('claude-code', 'claude-work')).toBe('Claude Code · Work');
     expect(defaultLabel('codex', 'codex')).toBe('Codex');
-    expect(defaultLabel('cursor', 'side_project')).toBe('Cursor · Side Project');
+    expect(defaultLabel('cursor', 'side_project')).toBe('Grok Build · Side Project');
     expect(defaultLabel('browser', 'chatgpt-personal', 'https://chatgpt.com/')).toBe('ChatGPT · Personal');
     expect(defaultLabel('browser', 'gem-work', 'https://www.example.org')).toBe('Example · Gem Work');
     expect(defaultLabel('browser', 'x', 'not a url')).toBe('Browser · X');

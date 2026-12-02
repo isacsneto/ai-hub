@@ -78,14 +78,16 @@ export const TESTED: Record<ToolId, TestedCapabilities> = {
     ],
   },
   cursor: {
-    versions: ['3.27.6'],
-    date: '2026-10-23',
+    versions: ['3.27.6', '3.32.25'],
+    date: '2026-12-02',
     isolatedLogin: 'assumed',
     isolatedMcp: 'no',
     isolatedHistory: 'assumed',
     skillShare: 'unsupported',
     globalSkillDirs: [{ path: '~/.cursor', evidence: 'tested', note: 'Global mcp.json, skills and plugins: shared by every Cursor profile unless homeMode is "isolated".' }],
     notes: [
+      '3.32.25 (2026-12-02) is Cursor renamed Grok Build: same bundle id, ~/Library/Application Support/Cursor, ~/.cursor and cursorAuth/* keys. An isolated-home profile on an empty folder came up signed out with its own ~/.cursor; the real one was untouched.',
+      'It listens on <user-data-dir>/<major.minor>-main.sock, so the folder path must leave room under the 103-character socket limit, or it quits at start.',
       'Login lives in User/globalStorage/state.vscdb (cursorAuth/*), inside --user-data-dir.',
       'The ~/.cursor folder is built from os.homedir() ($HOME), so --user-data-dir does not move it.',
       'homeMode "isolated" sets HOME for Cursor and links .gitconfig/.ssh/shell files and ~/Library/Keychains in (experimental).',

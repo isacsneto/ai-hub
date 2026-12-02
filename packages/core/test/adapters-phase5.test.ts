@@ -1,8 +1,9 @@
+import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { browser } from '../src/adapters/browser.js';
 import { codexDesktop } from '../src/adapters/codex-desktop.js';
-import { cursor } from '../src/adapters/cursor.js';
+import { cursor, socketPathTooLong } from '../src/adapters/cursor.js';
 import type { BrowserProfile, CodexDesktopProfile, CursorProfile, Hub } from '../src/config.js';
 import { ctxFor, fakeSystem, tempHome, write } from './helpers.js';
 
@@ -22,6 +23,19 @@ describe('cursor', () => {
       '-n', '-a', a, '--args', `--user-data-dir=${home}/cu`, `--extensions-dir=${home}/cu-ext`,
     ]);
     expect(cursor.paths(ctx, p).mcpFile).toBe(`${home}/.cursor/mcp.json`);
+  });
+
+  // /Applications is searched first, so this only runs where neither app is installed there (CI).
+  const installed = ['/Applications/Cursor.app', '/Applications/Grok Build.app'].some((a) => existsSync(a));
+  it.skipIf(installed)('finds the app under its new name, Grok Build, when no Cursor.app is installed', async () => {
+    const home = await tempHome();
+    const a = await app(home, 'Grok Build.app');
+    expect(await cursor.findBinary(ctxFor(home))).toBe(a);
+  });
+
+  it('flags a data folder whose socket path would be too long for macOS', () => {
+    expect(socketPathTooLong('/Users/me/.aihub/profiles/cursor-work')).toBe(false);
+    expect(socketPathTooLong(`/Users/me/${'x'.repeat(80)}`)).toBe(true);
   });
 
   it('isolated home: sets HOME, moves ~/.cursor, and links git/ssh config in', async () => {

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseToml } from 'smol-toml';
-import { adapterFor, defaultCursorDataDir, defaultDesktopDataDir } from './adapters/index.js';
+import { adapterFor, cursor, defaultCursorDataDir, defaultDesktopDataDir } from './adapters/index.js';
 import type { Identity } from './adapters/types.js';
 import { cleanLabel, type ClaudeCodeProfile, type Hub, type Profile } from './config.js';
 import type { Context } from './context.js';
@@ -158,7 +158,7 @@ export async function discover(ctx: Context, hub: Hub): Promise<Candidate[]> {
     add({ id: 'codex-desktop-default', tool: 'codex-desktop', label: 'ChatGPT / Codex app (default)', codexHome: '~/.codex' }, 'default location');
   }
 
-  if ((await exists('/Applications/Cursor.app')) && (await isDirectory(defaultCursorDataDir(ctx.home)))) {
+  if ((await cursor.findBinary(ctx)) && (await isDirectory(defaultCursorDataDir(ctx.home)))) {
     add(
       { id: 'cursor-default', tool: 'cursor', label: 'Cursor (default)', dataDir: contractHome(defaultCursorDataDir(ctx.home), ctx.home), homeMode: 'shared' },
       'default location',

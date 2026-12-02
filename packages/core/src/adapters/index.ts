@@ -26,7 +26,7 @@ export function adapterForTool(tool: ToolId): ToolAdapter<Profile> {
 
 export { browser, claudeCode, claudeDesktop, codex, codexDesktop, cursor };
 export { BROWSER_APPS } from './browser.js';
-export { defaultCursorDataDir } from './cursor.js';
+export { defaultCursorDataDir, socketPathTooLong } from './cursor.js';
 export { claudeKeychainService } from './claude-code.js';
 export { defaultDesktopDataDir } from './claude-desktop.js';
 export { isolationFor, TESTED, usesGlobalDirs } from './tested.js';

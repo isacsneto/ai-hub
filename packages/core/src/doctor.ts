@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { adapterFor, adapterForTool, usesGlobalDirs } from './adapters/index.js';
+import { adapterFor, adapterForTool, socketPathTooLong, usesGlobalDirs } from './adapters/index.js';
 import type { Identity } from './adapters/types.js';
 import type { Hub, Profile, ToolId } from './config.js';
 import type { Context } from './context.js';
@@ -240,6 +240,13 @@ export async function doctor(ctx: Context, hub: Hub, opts: { only?: string } = {
       add({ level: 'info', kind: 'external', profile: p.id, message: `Managed by ${p.managedBy}; the hub only reads it.` });
     }
     for (const w of inv.warnings) add({ level: 'warn', kind: 'state', profile: p.id, message: w });
+    if (p.tool === 'cursor' && socketPathTooLong(paths.root)) {
+      add({
+        level: 'error', kind: 'state', profile: p.id,
+        message: `Grok Build quits at start on ${where}: the path is too long for the socket it creates in that folder.`,
+        hint: 'Move the folder somewhere with a shorter path and point the profile at it.',
+      });
+    }
 
     const id = await adapter.identity(ctx, p);
     identities[p.id] = id;

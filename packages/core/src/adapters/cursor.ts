@@ -17,10 +17,19 @@ export const defaultCursorDataDir = (home: string) => path.join(home, 'Library/A
  */
 const HOME_LINKS = ['Library/Keychains', '.gitconfig', '.config/git', '.ssh', '.zshrc', '.zprofile', '.bashrc', '.bash_profile', '.npmrc'];
 
+const APP_NAMES = ['Cursor.app', 'Grok Build.app'];
+
+/**
+ * It listens on <data folder>/<major.minor>-main.sock and quits at start when that path is longer
+ * than a macOS socket path may be (103 bytes). The version part is taken as 5 characters ("10.10").
+ */
+export const socketPathTooLong = (root: string) => Buffer.byteLength(path.join(root, '00.00-main.sock')) > 103;
+
 async function findApp(ctx: Context, p?: CursorProfile): Promise<string | undefined> {
+  // Cursor became Grok Build (3.32): an updated copy keeps its Cursor.app bundle; a new download is "Grok Build.app".
   const candidates = p?.app
     ? [resolvePath(p.app, ctx.home)]
-    : ['/Applications/Cursor.app', path.join(ctx.home, 'Applications/Cursor.app')];
+    : APP_NAMES.flatMap((name) => [path.join('/Applications', name), path.join(ctx.home, 'Applications', name)]);
   for (const c of candidates) if (await exists(path.join(c, 'Contents/Info.plist'))) return c;
   return undefined;
 }
@@ -33,7 +42,7 @@ const stateDb = (root: string) => path.join(root, 'User/globalStorage/state.vscd
 
 export const cursor: ToolAdapter<CursorProfile> = {
   tool: 'cursor',
-  displayName: 'Cursor',
+  displayName: 'Grok Build (Cursor)',
   tested: TESTED.cursor,
   findBinary: findApp,
 
@@ -99,7 +108,7 @@ export const cursor: ToolAdapter<CursorProfile> = {
 
   async launchSpec(ctx, _hub, p, args) {
     const app = await findApp(ctx, p);
-    if (!app) throw new Error('Cursor.app was not found in /Applications or ~/Applications.');
+    if (!app) throw new Error('Grok Build (Cursor.app or Grok Build.app) was not found in /Applications or ~/Applications.');
     const paths = this.paths(ctx, p);
     const open = ['-n', '-a', app]; // openOrFocus brings an already running copy forward first
     if (p.homeMode === 'isolated') open.push('--env', `HOME=${cursorHome(ctx, p)}`);

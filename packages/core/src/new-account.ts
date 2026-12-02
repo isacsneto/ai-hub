@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { z } from 'zod';
 import { BROWSER_APPS } from './adapters/browser.js';
+import { socketPathTooLong } from './adapters/cursor.js';
 import { BROWSERS, cleanLabel, HubSchema, saveHub, type Hub, type Profile } from './config.js';
 import type { Context } from './context.js';
 import { toProfileId } from './discover.js';
@@ -97,6 +98,9 @@ export async function createAccount(ctx: Context, hub: Hub, input: NewAccount): 
     if (spec.app) made.push({ id: await freeId(`chatgpt-${slug}`), tool: 'codex-desktop', label: labelFor('codex-desktop'), codexHome: home, icon });
   } else if (spec.kind === 'cursor') {
     const id = await freeId(`cursor-${slug}`);
+    if (socketPathTooLong(resolvePath(newProfileFolder(ctx, id), ctx.home))) {
+      throw new Error('The folder path for this profile would be too long for Grok Build to start. Use a shorter name.');
+    }
     made.push({ id, tool: 'cursor', label: labelFor('cursor'), dataDir: newProfileFolder(ctx, id), homeMode: spec.isolatedHome ? 'isolated' : 'shared', icon });
   } else {
     const id = await freeId(`web-${slug}`);

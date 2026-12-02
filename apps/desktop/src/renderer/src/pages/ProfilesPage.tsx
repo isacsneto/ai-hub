@@ -458,7 +458,7 @@ type Kind = 'claude' | 'codex' | 'cursor' | 'web';
 const KINDS: { kind: Kind; title: string; detail: string }[] = [
   { kind: 'claude', title: 'Claude', detail: 'Claude Code in the terminal, and optionally the Claude desktop app' },
   { kind: 'codex', title: 'Codex / ChatGPT', detail: 'Codex in the terminal, and optionally the ChatGPT/Codex app' },
-  { kind: 'cursor', title: 'Cursor', detail: 'A separate Cursor window with its own login and settings' },
+  { kind: 'cursor', title: 'Grok Build (Cursor)', detail: 'A separate Grok Build window with its own login and settings' },
   { kind: 'web', title: 'Web account', detail: 'A site like claude.ai or chatgpt.com in its own browser profile' },
 ];
 const SITES = [

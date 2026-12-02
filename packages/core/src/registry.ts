@@ -21,7 +21,7 @@ const LABEL_NAMES: Record<ToolId, { name: string; words: string[] }> = {
   'claude-desktop': { name: 'Claude', words: ['claude', 'desktop', 'desk', 'app'] },
   codex: { name: 'Codex', words: ['codex', 'cli'] },
   'codex-desktop': { name: 'ChatGPT', words: ['codex', 'chatgpt', 'gpt', 'desktop', 'app'] },
-  cursor: { name: 'Cursor', words: ['cursor'] },
+  cursor: { name: 'Grok Build', words: ['cursor', 'grok', 'build'] },
   browser: { name: 'Browser', words: ['browser', 'web'] },
 };
 
